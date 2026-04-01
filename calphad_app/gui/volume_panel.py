@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
 from gui.lazy_canvas import LazyCanvas
 from pycalphad import Database, Model, equilibrium, variables as v
 
+from core.examples import VOLUME_EXAMPLES
 from core.units import k_to_c, c_to_k, format_temp
 from core.presets import ATOMIC_WEIGHTS
 from gui.info_content import TAB_INFO
@@ -334,6 +335,26 @@ class VolumePanel(QWidget):
         self.info_group.toggled.connect(self._toggle_info)
         layout.addWidget(self.info_group)
 
+        # --- Example presets dropdown ---
+        example_layout = QHBoxLayout()
+        example_layout.addWidget(QLabel("Load Example:"))
+        self.example_combo = QComboBox()
+        self.example_combo.addItem("-- Select an example --")
+        for ex in VOLUME_EXAMPLES:
+            self.example_combo.addItem(ex.name)
+        self.example_combo.currentIndexChanged.connect(self._on_example_selected)
+        example_layout.addWidget(self.example_combo, stretch=1)
+        layout.addLayout(example_layout)
+
+        self.example_desc = QLabel("")
+        self.example_desc.setWordWrap(True)
+        self.example_desc.setStyleSheet(
+            "color: #90CAF9; font-size: 12px; padding: 4px 8px; "
+            "background: rgba(79,195,247,0.08); border-radius: 4px;"
+        )
+        self.example_desc.setVisible(False)
+        layout.addWidget(self.example_desc)
+
         # Info banner for volume parameter detection
         self.info_banner = QLabel(
             "Load a database to check for volume parameters (V0, VA)."
@@ -504,6 +525,28 @@ class VolumePanel(QWidget):
             self.info_group.setTitle("What Is This? (click to collapse)")
         else:
             self.info_group.setTitle("What Is This? (click to expand)")
+
+    def _on_example_selected(self, index: int):
+        if index <= 0:
+            self.example_desc.setVisible(False)
+            return
+        if not self.db:
+            QMessageBox.information(self, "Load Database First", "Please load a TDB database first.")
+            self.example_combo.setCurrentIndex(0)
+            return
+        ex = VOLUME_EXAMPLES[index - 1]
+        if ex.el1 not in self.elements or ex.el2 not in self.elements:
+            QMessageBox.warning(self, "Missing Elements", f"Database does not contain {ex.el1} and/or {ex.el2}.")
+            self.example_combo.setCurrentIndex(0)
+            return
+        self.el1_combo.setCurrentText(ex.el1)
+        self.el2_combo.setCurrentText(ex.el2)
+        self.comp_spin.setValue(ex.comp)
+        self.t_min_spin.setValue(ex.t_min)
+        self.t_max_spin.setValue(ex.t_max)
+        self.t_step_spin.setValue(ex.t_step)
+        self.example_desc.setText(ex.description)
+        self.example_desc.setVisible(True)
 
     def update_database(
         self, db: Database, elements: list[str], phases: list[str]

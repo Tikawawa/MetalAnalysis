@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
 from gui.lazy_canvas import LazyCanvas
 from pycalphad import Database, calculate, variables as v
 
+from core.examples import TZERO_EXAMPLES
 from core.presets import translate_phase_short
 from core.units import k_to_c, c_to_k, format_temp, mole_to_weight, weight_to_mole
 from gui.info_content import TAB_INFO
@@ -367,6 +368,26 @@ class T0Panel(QWidget):
         self.info_group.toggled.connect(self._toggle_info)
         layout.addWidget(self.info_group)
 
+        # --- Example presets dropdown ---
+        example_layout = QHBoxLayout()
+        example_layout.addWidget(QLabel("Load Example:"))
+        self.example_combo = QComboBox()
+        self.example_combo.addItem("-- Select an example --")
+        for ex in TZERO_EXAMPLES:
+            self.example_combo.addItem(ex.name)
+        self.example_combo.currentIndexChanged.connect(self._on_example_selected)
+        example_layout.addWidget(self.example_combo, stretch=1)
+        layout.addLayout(example_layout)
+
+        self.example_desc = QLabel("")
+        self.example_desc.setWordWrap(True)
+        self.example_desc.setStyleSheet(
+            "color: #90CAF9; font-size: 12px; padding: 4px 8px; "
+            "background: rgba(79,195,247,0.08); border-radius: 4px;"
+        )
+        self.example_desc.setVisible(False)
+        layout.addWidget(self.example_desc)
+
         # --- System group ---
         system_group = QGroupBox("System")
         system_layout = QHBoxLayout()
@@ -666,6 +687,29 @@ class T0Panel(QWidget):
             self.info_group.setTitle("What Is This? (click to collapse)")
         else:
             self.info_group.setTitle("What Is This? (click to expand)")
+
+    def _on_example_selected(self, index: int):
+        if index <= 0:
+            self.example_desc.setVisible(False)
+            return
+        if not self.db:
+            QMessageBox.information(self, "Load Database First", "Please load a TDB database first.")
+            self.example_combo.setCurrentIndex(0)
+            return
+        ex = TZERO_EXAMPLES[index - 1]
+        if ex.el1 not in self.elements or ex.el2 not in self.elements:
+            QMessageBox.warning(self, "Missing Elements", f"Database does not contain {ex.el1} and/or {ex.el2}.")
+            self.example_combo.setCurrentIndex(0)
+            return
+        self.el1_combo.setCurrentText(ex.el1)
+        self.el2_combo.setCurrentText(ex.el2)
+        self.x_single_spin.setValue(ex.comp)
+        self.phase1_combo.setCurrentText(ex.phase1)
+        self.phase2_combo.setCurrentText(ex.phase2)
+        self.t_min_spin.setValue(ex.t_min)
+        self.t_max_spin.setValue(ex.t_max)
+        self.example_desc.setText(ex.description)
+        self.example_desc.setVisible(True)
 
     def update_database(self, db: Database, elements: list[str], phases: list[str]):
         """Called when a new database is loaded."""
