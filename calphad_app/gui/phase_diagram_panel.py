@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database
 
 from core.calculations import calculate_binary_phase_diagram
@@ -246,6 +247,8 @@ class PhaseDiagramPanel(QWidget):
 
         self.plot_splitter.addWidget(self.compare_canvas)
         self.plot_splitter.addWidget(self.canvas)
+        self.axis_ctrl = AxisControls(self.canvas)
+        layout.addWidget(self.axis_ctrl)
         layout.addWidget(self.plot_splitter, stretch=1)
 
         # Connect canvas mouse events
@@ -491,6 +494,7 @@ class PhaseDiagramPanel(QWidget):
                                   comp_unit=self._comp_unit)
         self._apply_phase_name_translations()
         self.canvas.draw()
+        self.axis_ctrl.capture_limits()
 
         # Build phase region lookup for hover tooltips
         self._phase_lookup = build_phase_region_lookup(strategy, t_min, t_max)

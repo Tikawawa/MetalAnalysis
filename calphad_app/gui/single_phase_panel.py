@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database, calculate, variables as v
 
 from core.examples import SINGLE_PHASE_EXAMPLES
@@ -416,6 +417,8 @@ class SinglePhasePanel(QWidget):
         # --- Results: chart + table ---
         self.canvas = LazyCanvas(figsize=(7, 4), dpi=100)
         self.canvas.setMinimumHeight(320)
+        self.axis_ctrl = AxisControls(self.canvas)
+        layout.addWidget(self.axis_ctrl)
         layout.addWidget(self.canvas, stretch=2)
 
         self.results_table = QTableWidget()
@@ -848,6 +851,7 @@ class SinglePhasePanel(QWidget):
         self.canvas.figure.tight_layout()
         self.canvas.draw()
         self.canvas.enable_line_hover()
+        self.axis_ctrl.capture_limits()
 
     # -------------------------------------------------------- table
 

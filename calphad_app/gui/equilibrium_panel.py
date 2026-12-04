@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database
 
 from core.calculations import EquilibriumResult, calculate_equilibrium_point
@@ -383,6 +384,8 @@ class EquilibriumPanel(QWidget):
 
         self.canvas = LazyCanvas(figsize=(8, 5), dpi=100)
         self.canvas.setMinimumHeight(300)
+        self.axis_ctrl = AxisControls(self.canvas)
+        results_layout.addWidget(self.axis_ctrl)
         results_layout.addWidget(self.canvas, stretch=2)
 
         layout.addLayout(results_layout, stretch=1)
@@ -923,6 +926,7 @@ class EquilibriumPanel(QWidget):
             self.canvas.figure, result.phases, result.fractions, result.temperature
         )
         self.canvas.draw()
+        self.axis_ctrl.capture_limits()
 
         self.export_csv_btn.setEnabled(True)
         self.export_png_btn.setEnabled(True)

@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database, equilibrium, variables as v
 
 from core.units import k_to_c, c_to_k, format_temp, mole_to_weight, weight_to_mole
@@ -567,14 +568,26 @@ class ThermoPropertiesPanel(QWidget):
         self.tab_widget = QTabWidget()
 
         # Tab 1: Property Curves
+        props_widget = QWidget()
+        props_layout = QVBoxLayout(props_widget)
+        props_layout.setContentsMargins(0, 0, 0, 0)
         self.props_canvas = LazyCanvas(figsize=(8, 5), dpi=100)
         self.props_canvas.setMinimumHeight(350)
-        self.tab_widget.addTab(self.props_canvas, "Property Curves")
+        self.props_axis_ctrl = AxisControls(self.props_canvas)
+        props_layout.addWidget(self.props_axis_ctrl)
+        props_layout.addWidget(self.props_canvas, stretch=1)
+        self.tab_widget.addTab(props_widget, "Property Curves")
 
         # Tab 2: Chemical Potentials
+        mu_widget = QWidget()
+        mu_layout = QVBoxLayout(mu_widget)
+        mu_layout.setContentsMargins(0, 0, 0, 0)
         self.mu_canvas = LazyCanvas(figsize=(8, 5), dpi=100)
         self.mu_canvas.setMinimumHeight(350)
-        self.tab_widget.addTab(self.mu_canvas, "Chemical Potentials")
+        self.mu_axis_ctrl = AxisControls(self.mu_canvas)
+        mu_layout.addWidget(self.mu_axis_ctrl)
+        mu_layout.addWidget(self.mu_canvas, stretch=1)
+        self.tab_widget.addTab(mu_widget, "Chemical Potentials")
 
         # Tab 3: Data Table
         self.data_table = QTableWidget()
@@ -1244,6 +1257,7 @@ class ThermoPropertiesPanel(QWidget):
         self.props_canvas.figure.tight_layout()
         self.props_canvas.draw()
         self.props_canvas.enable_line_hover()
+        self.props_axis_ctrl.capture_limits()
 
     def _plot_chemical_potentials(
         self, temps: list[float], mu_results: dict[str, list[float]]
@@ -1285,6 +1299,7 @@ class ThermoPropertiesPanel(QWidget):
         self.mu_canvas.figure.tight_layout()
         self.mu_canvas.draw()
         self.mu_canvas.enable_line_hover()
+        self.mu_axis_ctrl.capture_limits()
 
     # ------------------------------------------------------------------
     # Data table

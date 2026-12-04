@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database
 
 from core.units import k_to_c, c_to_k, format_temp, mole_to_weight, weight_to_mole
@@ -469,9 +470,15 @@ class ScheilPanel(QWidget):
         self.result_tabs = QTabWidget()
 
         # Tab 1: Solidification Curve
+        solidification_widget = QWidget()
+        solidification_layout = QVBoxLayout(solidification_widget)
+        solidification_layout.setContentsMargins(0, 0, 0, 0)
         self.solidification_canvas = LazyCanvas(figsize=(8, 5), dpi=100)
         self.solidification_canvas.setMinimumHeight(350)
-        self.result_tabs.addTab(self.solidification_canvas, "Solidification Curve")
+        self.solidification_axis_ctrl = AxisControls(self.solidification_canvas)
+        solidification_layout.addWidget(self.solidification_axis_ctrl)
+        solidification_layout.addWidget(self.solidification_canvas, stretch=1)
+        self.result_tabs.addTab(solidification_widget, "Solidification Curve")
 
         # Tab 2: Phase Sequence (table + stacked area chart)
         phase_seq_widget = QWidget()
@@ -487,14 +494,22 @@ class ScheilPanel(QWidget):
 
         self.phase_seq_canvas = LazyCanvas(figsize=(8, 4), dpi=100)
         self.phase_seq_canvas.setMinimumHeight(250)
+        self.phase_seq_axis_ctrl = AxisControls(self.phase_seq_canvas)
+        phase_seq_layout.addWidget(self.phase_seq_axis_ctrl)
         phase_seq_layout.addWidget(self.phase_seq_canvas, stretch=1)
 
         self.result_tabs.addTab(phase_seq_widget, "Phase Sequence")
 
         # Tab 3: Microsegregation
+        microseg_widget = QWidget()
+        microseg_layout = QVBoxLayout(microseg_widget)
+        microseg_layout.setContentsMargins(0, 0, 0, 0)
         self.microseg_canvas = LazyCanvas(figsize=(8, 5), dpi=100)
         self.microseg_canvas.setMinimumHeight(350)
-        self.result_tabs.addTab(self.microseg_canvas, "Microsegregation")
+        self.microseg_axis_ctrl = AxisControls(self.microseg_canvas)
+        microseg_layout.addWidget(self.microseg_axis_ctrl)
+        microseg_layout.addWidget(self.microseg_canvas, stretch=1)
+        self.result_tabs.addTab(microseg_widget, "Microsegregation")
 
         layout.addWidget(self.result_tabs, stretch=1)
 
@@ -968,6 +983,7 @@ class ScheilPanel(QWidget):
         self.solidification_canvas.figure.tight_layout()
         self.solidification_canvas.draw()
         self.solidification_canvas.enable_line_hover()
+        self.solidification_axis_ctrl.capture_limits()
 
     def _fill_phase_sequence(self, temperatures: list[float],
                              phase_amounts: dict[str, list[float]],
@@ -1060,6 +1076,7 @@ class ScheilPanel(QWidget):
         self.phase_seq_canvas.figure.tight_layout()
         self.phase_seq_canvas.draw()
         self.phase_seq_canvas.enable_line_hover()
+        self.phase_seq_axis_ctrl.capture_limits()
 
     def _plot_microsegregation(self, fraction_solid: list[float],
                                liquid_comp: dict[str, list[float]]):
@@ -1090,6 +1107,7 @@ class ScheilPanel(QWidget):
         self.microseg_canvas.figure.tight_layout()
         self.microseg_canvas.draw()
         self.microseg_canvas.enable_line_hover()
+        self.microseg_axis_ctrl.capture_limits()
 
     @staticmethod
     def _phase_description(phase_name: str) -> str:

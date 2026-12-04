@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database, calculate, variables as v
 
 from core.examples import TZERO_EXAMPLES
@@ -627,7 +628,13 @@ class T0Panel(QWidget):
         # Plot
         self.canvas = LazyCanvas(figsize=(8, 5), dpi=100)
         self.canvas.setMinimumHeight(350)
-        self.results_splitter.addWidget(self.canvas)
+        canvas_container = QWidget()
+        canvas_layout = QVBoxLayout(canvas_container)
+        canvas_layout.setContentsMargins(0, 0, 0, 0)
+        self.axis_ctrl = AxisControls(self.canvas)
+        canvas_layout.addWidget(self.axis_ctrl)
+        canvas_layout.addWidget(self.canvas, stretch=1)
+        self.results_splitter.addWidget(canvas_container)
 
         self.results_splitter.setSizes([300, 500])
         layout.addWidget(self.results_splitter, stretch=1)
@@ -1128,6 +1135,7 @@ class T0Panel(QWidget):
         self.canvas.figure.tight_layout()
         self.canvas.draw()
         self.canvas.enable_line_hover()
+        self.axis_ctrl.capture_limits()
 
     # ------------------------------------------------------------------
     # Helpers

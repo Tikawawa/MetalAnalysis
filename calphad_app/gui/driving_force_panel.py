@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database, equilibrium, calculate, variables as v
 
 from core.presets import translate_phase_short, translate_phase_name, ATOMIC_WEIGHTS
@@ -604,7 +605,13 @@ class DrivingForcePanel(QWidget):
 
         self.canvas = LazyCanvas(figsize=(8, 5), dpi=100)
         self.canvas.setMinimumHeight(300)
-        self.splitter.addWidget(self.canvas)
+        canvas_container = QWidget()
+        canvas_layout = QVBoxLayout(canvas_container)
+        canvas_layout.setContentsMargins(0, 0, 0, 0)
+        self.axis_ctrl = AxisControls(self.canvas)
+        canvas_layout.addWidget(self.axis_ctrl)
+        canvas_layout.addWidget(self.canvas, stretch=1)
+        self.splitter.addWidget(canvas_container)
 
         self.splitter.setSizes([300, 500])
         layout.addWidget(self.splitter, stretch=1)
@@ -1121,6 +1128,7 @@ class DrivingForcePanel(QWidget):
         # --- Update chart (horizontal bar) ---
         self._plot_point_bars(sorted_phases, temperature)
         self.canvas.draw()
+        self.axis_ctrl.capture_limits()
 
         # --- Summary ---
         self._show_point_summary(stable_phases, driving_forces, temperature, threshold)
@@ -1360,6 +1368,7 @@ class DrivingForcePanel(QWidget):
         self._plot_sweep_lines(temperatures, sweep_data, threshold)
         self.canvas.draw()
         self.canvas.enable_line_hover()
+        self.axis_ctrl.capture_limits()
 
         # --- Summary ---
         self._show_sweep_summary(temperatures, sweep_data, threshold)

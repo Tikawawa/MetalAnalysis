@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QRadioButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database
 
 from core.calculations import SteppingResult, calculate_stepping, CompositionSteppingResult, calculate_composition_stepping
@@ -472,6 +473,8 @@ class SteppingPanel(QWidget):
         # --- Plot ---
         self.canvas = LazyCanvas(figsize=(8, 5), dpi=100)
         self.canvas.setMinimumHeight(400)
+        self.axis_ctrl = AxisControls(self.canvas)
+        layout.addWidget(self.axis_ctrl)
         layout.addWidget(self.canvas, stretch=1)
 
         # Connect element combo signals for auto-fill
@@ -884,6 +887,7 @@ class SteppingPanel(QWidget):
         )
         self.canvas.draw()
         self.canvas.enable_line_hover()
+        self.axis_ctrl.capture_limits()
 
         n_phases = len(result.phase_fractions)
         self.temps_label.setText("")
@@ -981,6 +985,7 @@ class SteppingPanel(QWidget):
         )
         self.canvas.draw()
         self.canvas.enable_line_hover()
+        self.axis_ctrl.capture_limits()
 
         # --- Solidus / Liquidus display (both K and C) ---
         temps_parts = []

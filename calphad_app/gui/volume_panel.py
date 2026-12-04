@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database, Model, equilibrium, variables as v
 
 from core.examples import VOLUME_EXAMPLES
@@ -490,14 +491,26 @@ class VolumePanel(QWidget):
         self.tab_widget = QTabWidget()
 
         # Molar Volume tab
+        vol_widget = QWidget()
+        vol_layout = QVBoxLayout(vol_widget)
+        vol_layout.setContentsMargins(0, 0, 0, 0)
         self.vol_canvas = LazyCanvas(figsize=(8, 4), dpi=100)
         self.vol_canvas.setMinimumHeight(350)
-        self.tab_widget.addTab(self.vol_canvas, "Molar Volume")
+        self.vol_axis_ctrl = AxisControls(self.vol_canvas)
+        vol_layout.addWidget(self.vol_axis_ctrl)
+        vol_layout.addWidget(self.vol_canvas, stretch=1)
+        self.tab_widget.addTab(vol_widget, "Molar Volume")
 
         # Density tab
+        dens_widget = QWidget()
+        dens_layout = QVBoxLayout(dens_widget)
+        dens_layout.setContentsMargins(0, 0, 0, 0)
         self.dens_canvas = LazyCanvas(figsize=(8, 4), dpi=100)
         self.dens_canvas.setMinimumHeight(350)
-        self.tab_widget.addTab(self.dens_canvas, "Density")
+        self.dens_axis_ctrl = AxisControls(self.dens_canvas)
+        dens_layout.addWidget(self.dens_axis_ctrl)
+        dens_layout.addWidget(self.dens_canvas, stretch=1)
+        self.tab_widget.addTab(dens_widget, "Density")
 
         layout.addWidget(self.tab_widget, stretch=1)
 
@@ -724,6 +737,7 @@ class VolumePanel(QWidget):
         self.vol_canvas.figure.tight_layout()
         self.vol_canvas.draw()
         self.vol_canvas.enable_line_hover()
+        self.vol_axis_ctrl.capture_limits()
 
         # --- Density plot ---
         self.dens_canvas.figure.clear()
@@ -771,6 +785,7 @@ class VolumePanel(QWidget):
         self.dens_canvas.figure.tight_layout()
         self.dens_canvas.draw()
         self.dens_canvas.enable_line_hover()
+        self.dens_axis_ctrl.capture_limits()
 
         # --- Summary ---
         n_phases = len(result.phase_fractions)

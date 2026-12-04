@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QRadioButton, QButtonGroup, QScrollArea, QVBoxLayout, QWidget,
 )
 from gui.lazy_canvas import LazyCanvas
+from gui.axis_controls import AxisControls
 from pycalphad import Database
 
 from core.calculations import calculate_ternary_isothermal, calculate_isopleth
@@ -290,6 +291,8 @@ class TernaryPanel(QWidget):
         # Plot
         self.canvas = LazyCanvas(figsize=(8, 6), dpi=100)
         self.canvas.setMinimumHeight(400)
+        self.axis_ctrl = AxisControls(self.canvas)
+        layout.addWidget(self.axis_ctrl)
         layout.addWidget(self.canvas, stretch=1)
 
         scroll.setWidget(container)
@@ -466,6 +469,7 @@ class TernaryPanel(QWidget):
 
         plot_ternary_isothermal(self.canvas.figure, strategy, el1, el2, el3, temp)
         self.canvas.draw()
+        self.axis_ctrl.capture_limits()
         self.export_png_btn.setEnabled(True)
         self.status_label.setText(f"Isothermal section: {el1}-{el2}-{el3} at {format_temp(temp)}")
         self.status_label.setStyleSheet("color: #81C784;")
@@ -515,6 +519,7 @@ class TernaryPanel(QWidget):
 
         plot_isopleth(self.canvas.figure, strategy, varied_el, fixed_el, fixed_comp, t_min, t_max)
         self.canvas.draw()
+        self.axis_ctrl.capture_limits()
         self.export_png_btn.setEnabled(True)
 
         el1 = self.el1_combo.currentText()
